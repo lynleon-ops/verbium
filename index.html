@@ -58,7 +58,7 @@
 
 :root {
   --bg:#f6f8fa; --bg2:#ffffff; --bg3:#eaeef2; --ink:#1f2328; --ink50:#636c76; --ink30:#8c959f;
-  --gold:#0969da; --gold-lt:rgba(9,105,218,.1); --rust:#d1242f; --rust-lt:rgba(209,36,47,.08);
+  --gold:#c52233; --gold-lt:rgba(197,34,51,.1); --rust:#d1242f; --rust-lt:rgba(209,36,47,.08);
   --border:#d0d7de; --border-md:#afb8c1;
   --shadow-sm:0 1px 3px rgba(31,35,40,.12); --shadow-lg:0 8px 24px rgba(140,149,159,.2);
   --th-bg:#1f2328; --radius:6px;
@@ -133,7 +133,7 @@ button{border-radius:2px!important;border:1px solid var(--border);background:var
 button:hover:not(:disabled):not(.btn-primary):not(.btn-save){background:var(--bg)}
 button:disabled{opacity:.4;cursor:not-allowed}
 .btn-primary{background:var(--gold);color:#fff;border-color:var(--gold);transition:background .2s}
-.btn-primary:hover{background:#3d2e08}
+.btn-primary:hover{background:#9f1c2a}
 .btn-save{background:#f97316;color:#fff;border-color:#f97316;transition:background .2s,border-color .2s,transform .1s}
 .btn-save:hover{background:#ea580c;border-color:#ea580c}
 .btn-save:active{background:#c2410c;border-color:#c2410c;transform:scale(.98)}
@@ -1698,7 +1698,7 @@ function analyzePoem() {
     const ritmo=rhythmEvaluation.label;
     const measureLabel=r.isCompound?`${r.hemistichs[0].count}+${r.hemistichs[1].count}`:`${r.count}`;
     const alternatives=r.alternativeScansions.length?` — alternativas ${r.alternativeScansions.map(item=>item.count).join('/')}`:'';
-    const RITMO_COLORS={confirmed:'#1a7f37',probable:'#0969da',possible:'#d1242f',irregular:'#d1242f'};
+    const RITMO_COLORS={confirmed:'#1a7f37',probable:'#c52233',possible:'#d1242f',irregular:'#d1242f'};
     const ritmoColor=RITMO_COLORS[rhythmEvaluation.statusClass]||'rgba(28,26,22,.4)';
     return `<div class="bar-item">
       <div class="bar-top-num" style="color:${barColor}">${measureLabel}</div>
