@@ -90,3 +90,32 @@ test('menú de rimas legible en panel estrecho', async ({page}) => {
   expect(positions[3].top).toBeGreaterThan(positions[0].top);
   for(const position of positions) expect(position.scroll).toBeLessThanOrEqual(position.client+1);
 });
+
+test('la rima aparece en la última columna con versos de distintas medidas', async ({page}) => {
+  await page.goto('/');
+  const editor=page.locator('.editor-box textarea');
+  await editor.fill('La luna duerme tranquila\nLa cuna duerme tranquila');
+  await page.getByRole('button',{name:'Analizar'}).click();
+  const matrix=page.locator('.rhythm-matrix-table');
+  await expect(matrix.locator('thead th')).toHaveCount(9);
+  await expect(matrix.locator('tbody tr')).toHaveCount(2);
+  await expect(matrix.locator('tbody tr').first().locator('td.rhyme-cell')).toContainText('A');
+  await expect(matrix.locator('tbody tr').nth(1).locator('td.rhyme-cell')).toContainText('A');
+  await editor.fill('La dulce primavera nos saluda\nLa luna duerme tranquila');
+  await page.getByRole('button',{name:'Analizar'}).click();
+  await expect(matrix.locator('thead th')).toHaveCount(12);
+  await expect(matrix.locator('tbody tr').first().locator('td')).toHaveCount(12);
+  await expect(matrix.locator('tbody tr').nth(1).locator('td')).toHaveCount(12);
+  await expect(matrix.locator('tbody tr').nth(1).locator('td.rhyme-cell')).toContainText('—');
+});
+
+test('muestra rimas de familia y aproximadas relacionadas por verso', async ({page}) => {
+  await page.goto('/');
+  const editor=page.locator('.editor-box textarea');
+  await editor.fill('cama\nlana\ncasa\nrama');
+  await page.getByRole('button',{name:'Analizar'}).click();
+  const rows=page.locator('.rhythm-matrix-table tbody tr');
+  await expect(rows.nth(0).locator('.rhyme-cell')).toContainText('familia · verso 2');
+  await expect(rows.nth(2).locator('.rhyme-cell')).toContainText('aproximada · verso 4');
+  await expect(rows.nth(3).locator('.rhyme-cell')).toContainText('aproximada · verso 3');
+});

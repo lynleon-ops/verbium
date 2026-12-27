@@ -176,6 +176,8 @@ table{width:100%;min-width:980px;table-layout:fixed;border-collapse:separate;bor
 .rhythm-grade.confirmed{background:rgba(26,127,55,.1);color:var(--green)}
 .rhythm-grade.probable{background:var(--gold-lt);color:var(--gold)}
 .rhythm-grade.possible,.rhythm-grade.irregular{background:var(--rust-lt);color:var(--rust)}
+.rhythm-matrix-table .rhyme-cell{border:1px solid var(--border);padding:6px 10px;text-align:center;font-weight:700;color:var(--rust);white-space:nowrap}
+.rhythm-matrix-table .empty-cell{border:1px solid var(--border);background:var(--bg2)}
 .rhythm-matrix-table .syl-cell{display:table-cell;width:3.75rem;min-width:3.75rem;padding:0;border:1px solid var(--border);vertical-align:top}
 .rhythm-matrix-table .syl-cell.is-tonic{border-color:var(--border);box-shadow:none}
 .rhythm-matrix-table .syl-index,.rhythm-matrix-table .syl-text{display:block}
@@ -344,7 +346,7 @@ tbody tr:hover{background:var(--rust-lt)}
 
   <!-- Footer -->
   <footer class="footer" style="flex-shrink:0">
-    <span>© 2026 Verbium v28.15. Todos los derechos reservados.</span>
+    <span>© 2026 Verbium v28.17. Todos los derechos reservados.</span>
     <div class="footer-right">
       <span style="font-family:'Georgia',serif;line-height:1.3;text-align:center;display:inline-block">
         <span style="display:block;font-size:13px;letter-spacing:2px;font-weight:500">ACADÉMICA</span>
@@ -1347,6 +1349,253 @@ function analyzeLine(line) {
   return chosen;
 }
 
+
+// Criterios fonéticos de Rimarium, mantenidos aislados del analizador métrico.
+const rimariumRhymes = (() => {
+const ACENTOS = {'á':'a','é':'e','í':'i','ó':'o','ú':'u','ü':'u'};
+function stripAcc(s){ return s.replace(/[áéíóúü]/g, c => ACENTOS[c]); }
+function esVocal(c){ return 'aeiouáéíóúü'.includes(c); }
+function esFuerte(c){ return 'aeoáéó'.includes(c); }
+function esDebilAcentuada(c){ return 'íú'.includes(c); }
+
+// ¿dos vocales adyacentes forman una misma sílaba (diptongo)?
+function mismoNucleo(a, b){
+  if(esFuerte(a) && esFuerte(b)) return false;           // dos fuertes = hiato
+  if(esDebilAcentuada(a) || esDebilAcentuada(b)) return false; // débil acentuada = hiato
+  return true;                                            // diptongo
+}
+
+// Cuenta las sílabas de una palabra (diptongos, hiatos, h transparente)
+function contarSilabas(w){
+  w = w.toLowerCase();
+  const vs = [];
+  for(let i=0;i<w.length;i++) if(esVocal(w[i])) vs.push(i);
+  if(!vs.length) return 1;
+  let n = 0, i = 0;
+  while(i < vs.length){
+    let j = i;
+    while(j+1 < vs.length){
+      const gap = vs[j+1]-vs[j];
+      const adyacente = (gap===1) || (gap===2 && w[vs[j]+1]==='h');
+      if(adyacente && mismoNucleo(w[vs[j]], w[vs[j+1]])) j++;
+      else break;
+    }
+    n++; i = j+1;
+  }
+  return n;
+}
+// Índice de la vocal tónica en la palabra original
+function tonicIndex(word){
+  const w = word.toLowerCase();
+  // 1) tilde escrita
+  for(let i=0;i<w.length;i++) if('áéíóú'.includes(w[i])) return i;
+  // 2) posiciones de vocales
+  const vs=[];
+  for(let i=0;i<w.length;i++) if(esVocal(w[i])) vs.push(i);
+  if(!vs.length) return Math.max(0, w.length-1);
+  // 3) agrupar núcleos (diptongos): dos fuertes = hiato
+  const nuclei=[]; let i=0;
+  while(i<vs.length){
+    let j=i;
+    while(j+1<vs.length && (vs[j+1]===vs[j]+1 || (vs[j+1]===vs[j]+2 && w[vs[j]+1]==='h'))){
+      if(esFuerte(w[vs[j]]) && esFuerte(w[vs[j+1]])) break; // hiato
+      j++;
+    }
+    let main=vs[i];
+    for(let k=i;k<=j;k++){ if(esFuerte(w[vs[k]])){ main=vs[k]; break; } }
+    nuclei.push(main); i=j+1;
+  }
+  // 4) aguda / llana
+  const last=w[w.length-1];
+  let n;
+  if(esVocal(last)||last==='n'||last==='s') n = nuclei.length>=2 ? nuclei.length-2 : 0;
+  else n = nuclei.length-1;
+  return nuclei[Math.max(0,n)];
+}
+
+// Sufijo consonante normalizado (desde la tónica, sin tildes)
+function sufCons(w){ return stripAcc(w.slice(tonicIndex(w)).toLowerCase()); }
+// Patrón asonante (solo vocales del sufijo)
+function sufAso(w){
+  return sufCons(w).split('').filter(c => 'aeiou'.includes(c)).join('');
+}
+
+// Clave fonémica del sufijo consonante: unifica grafías del mismo sonido
+// (b=v, c/z=s, ll=y, h muda, qu=k, gu, ge/gi=je/ji) para no perder rimas
+// perfectas como cabo/pavo, caza/casa, callo/mayo. Mantiene r ≠ rr (caro/carro).
+function claveCons(w){
+  let x = w.slice(tonicIndex(w)).toLowerCase();
+  // Protege la g fuerte antes de convertir ge/gi suaves en je/ji.
+  x = x.replace(/güe/g,'ɢe').replace(/güi/g,'ɢi')
+       .replace(/gue/g,'ɢe').replace(/gui/g,'ɢi');
+  x = stripAcc(x);
+  x = x.replace(/rr/g,'ŕ');                // rr fuerte, distinta de r
+  x = x.replace(/h/g,'');                  // h muda
+  x = x.replace(/qu/g,'k');                // qu = k
+  x = x.replace(/ge/g,'je').replace(/gi/g,'ji');   // g suave = j
+  x = x.replace(/ɢ/g,'g');                 // restaura g fuerte
+  x = x.replace(/ce/g,'se').replace(/ci/g,'si');   // c suave = s
+  x = x.replace(/z/g,'s');                 // z = s (seseo)
+  x = x.replace(/c/g,'k');                 // c dura = k
+  x = x.replace(/v/g,'b');                 // v = b
+  x = x.replace(/ll/g,'y');                // ll = y (yeísmo)
+  x = x.replace(/x/g,'ks');
+  return x;
+}
+
+// ─── Rima de familia (modelo de Pat Pattison adaptado al español) ───────────
+// Sobre la clave fonémica ya normalizada (claveCons: b=v, s=z=c·, k=c/qu, j=g·,
+// y=ll). Dos consonantes "riman por familia" si comparten modo de articulación.
+// Sonoridad ABIERTA (cabo/gato riman). Líquidas = 4ª familia, extensión al
+// español (Pattison no las tipifica; en español son productivísimas).
+const FAMILIA = (() => {
+  const m = new Map();
+  const grupos = {
+    nasal:     ['m','n','ñ'],
+    oclusiva:  ['p','b','t','d','k','g'],
+    fricativa: ['f','s','j','c'],           // 'c' aquí = dígrafo ch (ver claveFam)
+    liquida:   ['l','r','ŕ'],               // ŕ = rr; r≠rr se pierde a propósito
+  };
+  for(const [fam, cs] of Object.entries(grupos)) for(const c of cs) m.set(c, fam);
+  return m;
+})();
+
+// Clave fonémica para familias: como claveCons pero marca ch como 'ĉ' (una sola
+// consonante fricativa) para no confundirla con c+h ni con k.
+function claveFam(w){
+  let x = w.slice(tonicIndex(w)).toLowerCase();
+  x = x.replace(/güe/g,'ɢe').replace(/güi/g,'ɢi')
+       .replace(/gue/g,'ɢe').replace(/gui/g,'ɢi');
+  x = stripAcc(x);
+  x = x.replace(/ch/g,'ĉ');                 // dígrafo ch = un fonema fricativo
+  x = x.replace(/rr/g,'ŕ');
+  x = x.replace(/h/g,'');
+  x = x.replace(/qu/g,'k');
+  x = x.replace(/ge/g,'je').replace(/gi/g,'ji');
+  x = x.replace(/ɢ/g,'g');
+  x = x.replace(/ce/g,'se').replace(/ci/g,'si');
+  x = x.replace(/z/g,'s');
+  x = x.replace(/c/g,'k');
+  x = x.replace(/v/g,'b');
+  x = x.replace(/ll/g,'y');
+  x = x.replace(/ĉ/g,'c');                   // devuelve ch como 'c' (marca de familia fricativa)
+  x = x.replace(/x/g,'ks');
+  return x;
+}
+// Descompone la clave en núcleos vocálicos y consonantes intermedias.
+function segmentar(clave){
+  const V = 'aeiou';
+  const vocales = [], cons = [];
+  let buf = '';
+  for(const ch of clave){
+    if(V.includes(ch)){ vocales.push(ch); cons.push(buf); buf=''; }
+    else buf += ch;
+  }
+  cons.push(buf);                            // consonantes finales (coda)
+  return { vocales, cons };
+}
+// Compara dos clusters consonánticos en una misma posición.
+//  · Si tienen IGUAL longitud: compara fonema a fonema. Cada par distinto es
+//    familia (mismo modo articulatorio) o asonante (sin parentesco). Así una
+//    rima de familia mantiene la estructura consonántica paralela (cama/lana),
+//    no admite codas de más (cama/banda queda fuera).
+//  · Si difieren en longitud: es adición/sustracción de sonido. Solo se admite
+//    como aditiva/sustractiva pura si el cluster corto está CONTENIDO en el
+//    largo (mano/mando: n ⊂ nd). Si además hay sustitución, es asonante.
+function clasificarCluster(a, b, acc){
+  if(a.length === b.length){
+    for(let k=0;k<a.length;k++){
+      const ca=a[k], cb=b[k];
+      if(ca===cb) continue;
+      const fa=FAMILIA.get(ca)||null, fb=FAMILIA.get(cb)||null;
+      if(fa && fa===fb){ acc.fam=true; acc.familias.push(fa); }
+      else { acc.ason=true; }
+    }
+    return;
+  }
+  // longitudes distintas: exige que el corto sea subsecuencia del largo
+  const corto = a.length<b.length ? a : b;
+  const largo = a.length<b.length ? b : a;
+  let i=0;
+  for(let k=0;k<largo.length && i<corto.length;k++) if(largo[k]===corto[i]) i++;
+  if(i === corto.length){                 // corto ⊂ largo: adición/sustracción limpia
+    if(b.length>a.length) acc.add=true; else acc.sub=true;
+  } else {
+    acc.ason=true;                         // hay sustitución encubierta → asonante
+  }
+}
+// Clasifica la relación entre la palabra buscada (q) y una candidata (w),
+// ambas ya en claveFam. Devuelve {tipo, familias} o null si no hay parentesco.
+//   tipo: 'familia' | 'aditiva' | 'sustractiva'
+function relacionFamilia(claveQ, claveW){
+  if(claveQ === claveW) return null;         // idéntica = rima perfecta, no aquí
+  const A = segmentar(claveQ), B = segmentar(claveW);
+  if(A.vocales.join('') !== B.vocales.join('')) return null;  // vocales deben coincidir
+  const n = A.vocales.length + 1;
+  const acc = { fam:false, add:false, sub:false, ason:false, familias:[] };
+  for(let i=0;i<n;i++) clasificarCluster(A.cons[i]||'', B.cons[i]||'', acc);
+  if(acc.ason) return null;                    // algún par sin parentesco → no es familia
+  if(acc.fam)  return { tipo:'familia', familias:[...new Set(acc.familias)] };
+  if(acc.add && !acc.sub) return { tipo:'aditiva', familias:[] };
+  if(acc.sub && !acc.add) return { tipo:'sustractiva', familias:[] };
+  if(acc.add && acc.sub)  return { tipo:'familia', familias:[] };
+  return null;
+}
+
+// Codificación fonética española del sufijo
+function fonetica(s){
+  let x = s.toLowerCase();
+  x = x.replace(/güe/g,'ɢe').replace(/güi/g,'ɢi')
+       .replace(/gue/g,'ɢe').replace(/gui/g,'ɢi');
+  x = stripAcc(x);
+  x = x.replace(/h/g,'');                 // h muda
+  x = x.replace(/qu/g,'k');               // qu = k
+  x = x.replace(/ge/g,'je').replace(/gi/g,'ji');   // g suave = j
+  x = x.replace(/ɢ/g,'g');                 // restaura g fuerte
+  x = x.replace(/ce/g,'se').replace(/ci/g,'si');   // c suave = s
+  x = x.replace(/z/g,'s');                // z = s (seseo)
+  x = x.replace(/c/g,'k');                // c dura = k
+  x = x.replace(/v/g,'b');                // v = b
+  x = x.replace(/ll/g,'y');               // ll = y
+  x = x.replace(/x/g,'ks');
+  x = x.replace(/rr/g,'r');
+  return x;
+}
+
+// Distancia de Levenshtein
+function lev(a,b){
+  const m=a.length, n=b.length;
+  if(!m) return n; if(!n) return m;
+  let prev=new Array(n+1); for(let j=0;j<=n;j++) prev[j]=j;
+  for(let i=1;i<=m;i++){
+    let cur=[i];
+    for(let j=1;j<=n;j++){
+      const cost=a[i-1]===b[j-1]?0:1;
+      cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+cost);
+    }
+    prev=cur;
+  }
+  return prev[n];
+}
+
+
+  return {
+    compare(first,second) {
+      const q=first.toLowerCase(), w=second.toLowerCase();
+      if (!/^[\p{L}]+$/u.test(q) || !/^[\p{L}]+$/u.test(w) || q===w) return [];
+      const matches=[];
+      if (claveCons(q)===claveCons(w)) return matches;
+      const family=relacionFamilia(claveFam(q),claveFam(w));
+      if (family) matches.push({type:'familia',detail:family.tipo});
+      const a=fonetica(sufCons(q)),b=fonetica(sufCons(w));
+      const length=Math.max(a.length,b.length)||1;
+      const similarity=1-lev(a,b)/length;
+      if (similarity>=0.55 && similarity<1) matches.push({type:'aproximada',similarity});
+      return matches;
+    }
+  };
+})();
+
 /* ── Rhyme ──────────────────────────────────────────────── */
 function getRhymeSounds(word) {
   const clean=word.replace(STRIP_PUNCT,'').toLowerCase().trim();
@@ -1480,15 +1729,32 @@ function evaluateVerseRhythm(tonicMap,count,tonicDetails=[]) {
 
 function renderRhythmMatrix(verses) {
   if (!verses.length) return '';
+  const units=verses.map(({result})=>metricSyllableUnits(result.sylData));
+  const relations=verses.map(()=>[]);
+  for(let i=0;i<verses.length;i++) {
+    for(let j=i+1;j<verses.length;j++) {
+      const first=verses[i].result.words.at(-1).replace(STRIP_PUNCT,'');
+      const second=verses[j].result.words.at(-1).replace(STRIP_PUNCT,'');
+      for(const match of rimariumRhymes.compare(first,second)) {
+        const detail=match.type==='familia' && match.detail!=='familia'?' ('+match.detail+')':'';
+        relations[i].push(match.type+detail+' · verso '+(j+1));
+        relations[j].push(match.type+detail+' · verso '+(i+1));
+      }
+    }
+  }
+  const width=Math.max(...verses.map(({result},index)=>Math.max(result.count,units[index].length)));
+  const headers=Array.from({length:width},(_,index)=>`<th scope="col" class="rhyme-cell">${index+1}</th>`).join('');
   const rows=verses.map(({result},index)=>{
-    const cells=metricSyllableUnits(result.sylData)
-      .map((unit,position)=>renderSyllableCell(unit,position,result.tonicMap?.[position],'td')).join('');
-    return `<tr aria-label="Verso ${index+1}">${cells}</tr>`;
+    const cells=units[index].map((unit,position)=>renderSyllableCell(unit,position,result.tonicMap?.[position],'td')).join('');
+    const padding='<td class="empty-cell"></td>'.repeat(width-units[index].length);
+    const label=escHtml(String(result.rhymeLabel||'—'));
+    const type=result.rhymeType==='c'?'consonante':result.rhymeType==='a'?'asonante':'sin correspondencia';
+    return `<tr aria-label="Verso ${index+1}">${cells}${padding}<td class="rhyme-cell" aria-label="Rima: ${type}${relations[index].length?'; '+escHtml(relations[index].join(', ')):''}">${label}<small style="display:block;font-weight:400">${type}</small>${relations[index].map(relation=>'<small style="display:block;font-weight:400">'+escHtml(relation)+'</small>').join('')}</td></tr>`;
   }).join('');
   return `<section class="rhythm-matrix" aria-label="Matriz rítmica">
     <div class="rhythm-matrix-title">Matriz rítmica</div>
-    <div class="rhythm-matrix-scroll"><table class="rhythm-matrix-table" aria-label="Sílabas por verso"><tbody>${rows}</tbody></table></div>
-    <div class="rhythm-diagnosis">Fondo rojo claro: sílaba tónica.</div>
+    <div class="rhythm-matrix-scroll"><table class="rhythm-matrix-table" aria-label="Sílabas y rima por verso"><thead><tr>${headers}<th scope="col" class="rhyme-cell">Rima</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="rhythm-diagnosis">Fondo rojo claro: sílaba tónica · —: sin correspondencia de rima.</div>
   </section>`;
 }
 
