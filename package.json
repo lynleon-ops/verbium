@@ -1,0 +1,11 @@
+{
+  "name": "verbium-pruebas",
+  "private": true,
+  "scripts": {
+    "test:ui": "playwright test --ui",
+    "test:interfaz": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.0"
+  }
+}
