@@ -74,19 +74,6 @@ body{background:var(--bg3);color:var(--ink);font-family:Inter,-apple-system,Blin
 /* Two-column layout */
 .app-body{flex:1;display:flex;min-height:0;overflow:hidden}
 
-/* Left sidebar */
-.sidebar{width:240px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
-.sidebar-list{flex:1;overflow-y:auto;padding:8px}
-.sidebar-card{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:10px 12px;margin-bottom:6px;cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color .15s}
-.sidebar-card:hover{border-color:var(--gold)}
-.sidebar-card.active{border-color:var(--gold);background:var(--gold-lt)}
-.sidebar-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.sidebar-card-title{font-size:.82rem;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.sidebar-card-sub{font-size:.62rem;color:var(--ink50);margin-top:3px}
-.sidebar-card-del{background:transparent;border:none;color:var(--ink50);cursor:pointer;padding:3px;border-radius:4px;line-height:0;font-size:inherit;font-weight:normal;letter-spacing:normal;text-transform:none;min-width:0}
-.sidebar-card-del:hover{color:var(--rust);background:var(--rust-lt)}
-.sidebar-empty{color:var(--ink50);font-size:.78rem;padding:16px 8px;line-height:1.6;text-align:center}
-.folder-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Right main panel */
 .main-panel{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
@@ -100,11 +87,6 @@ body{background:var(--bg3);color:var(--ink);font-family:Inter,-apple-system,Blin
 
 /* Header */
 .header{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--gold);padding:0;overflow:visible}
-.ribbon{display:flex;align-items:stretch;gap:2px;padding:5px 12px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto}
-.ribbon-button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:7px 13px;border:0;border-right:1px solid var(--border);border-radius:0!important;background:transparent;color:var(--ink50);font-size:.68rem;font-weight:600;letter-spacing:.04em;text-transform:none;white-space:nowrap}
-.ribbon-button:hover:not(:disabled){background:var(--bg);color:var(--ink)}
-.ribbon-button.active{color:var(--gold);background:var(--gold-lt)}
-.ribbon-icon{font-size:.9rem;line-height:1}
 
 
 
@@ -127,13 +109,8 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-lt)}
 
 /* Buttons */
 button{border-radius:2px!important;border:1px solid var(--border);background:var(--bg2);color:var(--ink);padding:9px 24px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-button:hover:not(:disabled):not(.btn-primary):not(.btn-save){background:var(--bg)}
+button:hover:not(:disabled){background:var(--bg)}
 button:disabled{opacity:.4;cursor:not-allowed}
-.btn-primary{background:var(--gold);color:#fff;border-color:var(--gold);transition:background .2s}
-.btn-primary:hover{background:#9f1c2a}
-.btn-save{background:#f97316;color:#fff;border-color:#f97316;transition:background .2s,border-color .2s,transform .1s}
-.btn-save:hover{background:#ea580c;border-color:#ea580c}
-.btn-save:active{background:#c2410c;border-color:#c2410c;transform:scale(.98)}
 /* Metrics grid */
 .metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .metric-card{background:rgba(255,255,255,.92);box-shadow:var(--shadow-sm);padding:14px}
@@ -218,34 +195,10 @@ tbody tr:hover{background:var(--rust-lt)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* Modal */
-.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:180px 16px 0;background:rgba(0,0,0,.2)}
-.modal.hidden{display:none}
-.modal-card{width:100%;max-width:340px;border:1px solid var(--border-md);background:var(--bg2);padding:16px;box-shadow:0 25px 50px rgba(0,0,0,.25)}
-.modal-card h2{margin:0 0 8px;color:var(--ink);font-size:12px}
-.modal-card p{margin:0 0 12px;color:var(--ink50);font-size:12px}
-.modal-card input{width:100%;border:1px solid var(--border-md);background:var(--bg2);color:var(--ink);padding:9px 12px;font-size:14px;outline:none}
-.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 
 /* Responsive */
 @media(max-width:900px){.metrics-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.tab-panel{padding:10px}.box{padding:16px}.metrics-grid{grid-template-columns:1fr 1fr}.actions button{flex:1}.results{scrollbar-gutter:auto}}
-
-/* ── Mobile sidebar overlay & toggle ───────────────────── */
-.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
-.sidebar-overlay.show{opacity:1;pointer-events:auto}
-.sidebar-close-btn{display:none;background:none;border:none;color:var(--ink50);cursor:pointer;padding:4px;border-radius:4px;line-height:0;font-size:inherit}
-.sidebar-close-btn:hover{color:var(--rust);background:var(--rust-lt)}
-.menu-toggle{display:none;align-items:center;justify-content:center;width:36px;height:36px;background:transparent;border:1px solid var(--border);border-radius:var(--radius);color:var(--ink);cursor:pointer;font-size:1.1rem;padding:0;margin-right:8px;flex-shrink:0}
-.menu-toggle:hover{border-color:var(--gold);color:var(--gold)}
-
-@media(max-width:768px){
-  .sidebar{position:fixed;top:0;left:0;height:100vh;z-index:50;transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1);border-right:none;box-shadow:var(--shadow-lg)}
-  .sidebar.open{transform:translateX(0)}
-  .sidebar-close-btn{display:block;position:absolute;top:10px;right:10px;z-index:10}
-  .menu-toggle{display:flex}
-  .app-body{padding:0}
-}
-
 
 /* ── Responsive syllable table ─────────────────────────── */
 .td-num,.td-original,.td-divided,.td-count,.td-type{padding:16px;vertical-align:top}
@@ -356,9 +309,6 @@ tbody tr:hover{background:var(--rust-lt)}
   <!-- Header -->
   <header class="header" style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;flex-shrink:0">
     <div style="display:flex;align-items:center">
-      <button class="menu-toggle" onclick="toggleSidebar()" title="Menú" aria-label="Abrir menú lateral">
-        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2.75A.75.75 0 0 1 1.75 2h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 2.75Zm0 5A.75.75 0 0 1 1.75 7h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 7.75Zm0 5a.75.75 0 0 1 .75-.75h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1-.75-.75Z"/></svg>
-      </button>
       <div style="display:flex;flex-direction:column;align-items:flex-start">
         <span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.9rem;font-weight:500;letter-spacing:.32em;text-transform:uppercase;color:var(--ink);line-height:1">V<span style="color:var(--gold)">erb</span>ium</span>
         <div style="font-size:8.5px;text-transform:uppercase;letter-spacing:.38em;color:var(--ink50);margin-top:3px">Cada Sílaba Cuenta</div>
@@ -366,27 +316,7 @@ tbody tr:hover{background:var(--rust-lt)}
     </div>
   </header>
 
-  <nav class="ribbon" aria-label="Acciones de poemas">
-    <button class="ribbon-button" onclick="renameActivePoem()"><span class="ribbon-icon">✎</span>Renombrar</button>
-    <button class="ribbon-button active" id="sort-az" onclick="setSortMode('az')"><span class="ribbon-icon">↕</span>Ordenar A–Z</button>
-    <button class="ribbon-button" id="btn-choose-folder" onclick="chooseFolder()" aria-label="Elegir carpeta"><span class="ribbon-icon">📁</span><span class="folder-label">Elegir carpeta</span></button>
-  </nav>
-
-  <!-- Two column body -->
   <div class="app-body">
-
-    <!-- LEFT SIDEBAR -->
-    <aside class="sidebar" id="sidebar" aria-label="Poemas guardados">
-      <button class="sidebar-close-btn" onclick="closeSidebar()" title="Cerrar menú" aria-label="Cerrar menú lateral">
-        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg>
-      </button>
-      <div class="sidebar-list" id="sidebar-list">
-        <div class="sidebar-empty">No hay poemas guardados aún</div>
-      </div>
-    </aside>
-
-    <!-- Mobile sidebar overlay -->
-    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
 
     <!-- RIGHT MAIN PANEL -->
     <main class="main-panel">
@@ -401,7 +331,6 @@ tbody tr:hover{background:var(--rust-lt)}
   <!-- Footer -->
   <footer class="footer" style="flex-shrink:0">
     <span>© 2026 Verbium v28.1. Todos los derechos reservados.</span>
-    <span id="footer-folder" style="display:none;color:var(--gold);font-weight:500">📁 <span id="footer-folder-name"></span></span>
     <div class="footer-right">
       <span style="font-family:'Georgia',serif;line-height:1.3;text-align:center;display:inline-block">
         <span style="display:block;font-size:13px;letter-spacing:2px;font-weight:500">ACADÉMICA</span>
@@ -415,11 +344,6 @@ tbody tr:hover{background:var(--rust-lt)}
 <!-- Toast -->
 <div class="toast" id="copy-toast"></div>
 
-<!-- Dynamic modal overlay (Editorium style) -->
-<div id="vb-overlay" class="modal hidden" style="z-index:1000">
-  <div id="vb-modal-box" class="modal-card" style="max-width:380px"></div>
-</div>
-
 <script>
 /* ── Constants ──────────────────────────────────────────── */
 const VOWELS        = new Set('aeiouáéíóúüŵẅ');
@@ -431,61 +355,21 @@ const ONSET_CLUSTERS= new Set(['bl','br','cl','cr','dr','fl','fr','gl','gr','pl'
 const VERSE_NAMES   = {2:'Bisílabo',3:'Trisílabo',4:'Tetrasílabo',5:'Pentasílabo',6:'Hexasílabo',7:'Heptasílabo',8:'Octosílabo',9:'Eneasílabo',10:'Decasílabo',11:'Endecasílabo',12:'Dodecasílabo',14:'Alejandrino'};
 const STRIP_PUNCT   = /[¿¡.,;:!?"«»""''()\[\]\-–—]/g;
 const REGULAR_COUNTS= new Set([8, 11, 14]);
-const STORAGE_KEY   = 'verbium_poems';
 
-/* ── Tabs engine ─────────────────────────────────────────── */
-let tabs = [];       // {id, name, poem, text, dirty}
-let activeTabId = null;
-let nextTabId = 1;
+/* ── Editor ─────────────────────────────────────────────── */
+const editorTab = { id: 1, text: '' };
 
-function getActiveTab() { return tabs.find(t=>t.id===activeTabId)||null; }
+function getActiveTab() { return editorTab; }
 
 function setResultsVisible(element, visible) {
   if (element) element.classList.toggle('is-visible', visible);
-}
-
-function openNewTab(poem=null) {
-  const id = nextTabId++;
-  const name = poem ? poem.name : 'Sin título';
-  const tab = { id, name, poem, text: poem?poem.text:'', dirty:false };
-  tabs.push(tab);
-  return tab;
-}
-
-function activateTab(id) {
-  activeTabId = id;
-  // Hide all panels
-  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
-  // Show selected
-  const panel = document.getElementById('panel-'+id);
-  if (panel) panel.classList.add('active');
-  // Update sidebar highlight
-  renderSidebar();
-}
-
-function closeTab(id) {
-  const tab = tabs.find(t=>t.id===id);
-  if (tab && tab.dirty) {
-    if (!confirm('¿Cerrar "'+tab.name+'" sin guardar?')) return;
-  }
-  tabs = tabs.filter(t=>t.id!==id);
-  // Remove DOM elements
-  const panel = document.getElementById('panel-'+id);
-  if (panel) panel.remove();
-  // Activate another tab
-  if (activeTabId === id) {
-    const nextTab = tabs[tabs.length - 1];
-    if (nextTab) activateTab(nextTab.id);
-    else openDraft();
-  }
-  renderSidebar();
 }
 
 function createTabPanel(tab) {
   const existing = document.getElementById('panel-'+tab.id);
   if (existing) return;
   const panel = document.createElement('article');
-  panel.className = 'tab-panel';
+  panel.className = 'tab-panel active';
   panel.id = 'panel-'+tab.id;
   panel.innerHTML = `
     <div class="box editor-box">
@@ -496,7 +380,6 @@ function createTabPanel(tab) {
         <button onclick="analyzeActiveTab()">Analizar →</button>
         <button onclick="clearActiveTab()">Limpiar</button>
         <button onclick="copyActiveTab()">Copiar</button>
-        <button class="btn-save" style="margin-left:auto" onclick="saveActiveTab()">Guardar</button>
       </div>
     </div>
     <section id="results-${tab.id}" class="results" aria-label="Resultados del análisis">
@@ -543,7 +426,6 @@ function createTabPanel(tab) {
     if (!ta) return;
     ta.addEventListener('input', () => {
       tab.text = ta.value;
-      tab.dirty = true;
       const lines = ta.value.split('\n').filter(l=>l.trim()).length;
       const vc = document.getElementById('vc-'+tab.id);
       if (vc) vc.textContent = lines;
@@ -580,181 +462,6 @@ function analyzeActiveTab() {
   const tab = getActiveTab(); if (!tab) return;
   const ta = document.getElementById('ta-'+tab.id); if (!ta) return;
   analyzePoem();
-}
-
-/* ── Sidebar ─────────────────────────────────────────────── */
-let sortMode = 'az';
-
-function setSortMode(mode) {
-  sortMode = mode;
-  const sortAz=document.getElementById('sort-az');
-  if (sortAz) sortAz.classList.toggle('active', mode==='az');
-  renderSidebar();
-}
-
-function openDraft() {
-  const tab = openNewTab();
-  createTabPanel(tab);
-  activateTab(tab.id);
-}
-
-function renameActivePoem() {
-  const tab=getActiveTab();
-  if (!tab) { showToast('Selecciona un poema para renombrar'); return; }
-  const previousName=tab.name;
-  openVbModal(
-    `<h2 style="margin-bottom:8px">Renombrar poema</h2>
-     <label style="font-size:.8rem;color:var(--ink50);margin-bottom:6px;display:block">Nuevo nombre</label>
-     <input type="text" id="vb-rename-input" value="${escHtml(previousName)}" autocomplete="off" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font:inherit;background:var(--bg);color:var(--ink);margin-bottom:6px">
-     <div id="vb-rename-error" style="color:var(--rust);font-size:.78rem;min-height:18px;margin-bottom:12px"></div>
-     <div class="modal-actions"><button data-cancel>Cancelar</button><button data-ok class="btn-primary">Renombrar</button></div>`,
-    async()=>{
-      const name=document.getElementById('vb-rename-input').value.trim();
-      const error=document.getElementById('vb-rename-error');
-      if (isGenericName(name)) { error.textContent='Escribe un nombre específico.'; return false; }
-      if (name===previousName) return true;
-      if (!tab.poem) { tab.name=name; renderSidebar(); showToast('Renombrado: '+name); return true; }
-      if (dirHandle && tab.poem.fromFolder) {
-        const oldId=tab.poem.id;
-        const result=await writePoemToStorage(tab,name,tab.text);
-        if (result!=='ok') { if(result==='duplicate') error.textContent='Ya existe un poema con este nombre.'; return false; }
-        try { if(oldId&&oldId!==tab.poem.id) await dirHandle.removeEntry(oldId); } catch(e) { showToast('Renombrado; revisa el archivo anterior'); }
-        await syncFolderPoems();
-        return true;
-      }
-      const poems=readLocalPoems();
-      if (poems.some(poem=>poem.id!==tab.poem.id&&poem.name.toLowerCase()===name.toLowerCase())) { error.textContent='Ya existe un poema con este nombre.'; return false; }
-      const updated=poems.map(poem=>poem.id===tab.poem.id?{...poem,name,date:new Date().toISOString()}:poem);
-      if (!writeLocalPoems(updated)) { error.textContent='No se pudo guardar el nuevo nombre.'; return false; }
-      tab.name=name; tab.poem={...tab.poem,name}; tab.dirty=false; renderSidebar(); showToast('Renombrado: '+name);
-      return true;
-    }
-  );
-}
-
-function renderSidebar() {
-  const list = document.getElementById('sidebar-list');
-  if (!list) return;
-  let poems = getSavedPoems();
-  if (sortMode === 'az') poems = [...poems].sort((a,b)=>a.name.localeCompare(b.name,'es'));
-  else poems = [...poems].sort((a,b)=>new Date(b.date)-new Date(a.date));
-
-  if (!poems.length) {
-    list.innerHTML = '<div class="sidebar-empty">No hay poemas guardados aún.<br>Haz clic en <strong>Nuevo poema</strong> para comenzar.</div>';
-    return;
-  }
-
-  const now = new Date();
-  const activeTab = getActiveTab();
-  const activePoemId = activeTab && activeTab.poem ? activeTab.poem.id : null;
-  list.replaceChildren();
-
-  poems.forEach(p => {
-    const d = new Date(p.date);
-    const isToday = d.toDateString()===now.toDateString();
-    const isYest  = new Date(now-86400000).toDateString()===d.toDateString();
-    const dateStr = isToday ? 'Hoy, '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')
-                  : isYest  ? 'Ayer'
-                  : d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]+' '+d.getFullYear();
-    const card = document.createElement('div');
-    card.className = 'sidebar-card' + (p.id==activePoemId ? ' active' : '');
-    card.addEventListener('click', () => loadPoem(p.id));
-
-    const top = document.createElement('div');
-    top.className = 'sidebar-card-top';
-
-    const title = document.createElement('span');
-    title.className = 'sidebar-card-title';
-    title.textContent = p.name;
-
-    const deleteButton = document.createElement('button');
-    deleteButton.className = 'sidebar-card-del';
-    deleteButton.type = 'button';
-    deleteButton.title = 'Eliminar';
-    deleteButton.setAttribute('aria-label', `Eliminar ${p.name}`);
-    deleteButton.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11 1.75V3h2.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H5V1.75C5 .784 5.784 0 6.75 0h2.5C10.216 0 11 .784 11 1.75ZM4.496 6.675l.66 6.6a.25.25 0 0 0 .249.225h5.19a.25.25 0 0 0 .249-.225l.66-6.6a.75.75 0 0 1 1.492.149l-.66 6.6A1.748 1.748 0 0 1 10.595 15h-5.19a1.75 1.75 0 0 1-1.741-1.576l-.66-6.6a.75.75 0 1 1 1.492-.149Z"/></svg>';
-    deleteButton.addEventListener('click', event => {
-      event.stopPropagation();
-      deletePoemDirect(p.id);
-    });
-
-    const sub = document.createElement('div');
-    sub.className = 'sidebar-card-sub';
-    sub.textContent = 'Última edición: ' + dateStr;
-
-    top.append(title, deleteButton);
-    card.append(top, sub);
-    list.appendChild(card);
-  });
-}
-
-async function deletePoemDirect(id) {
-  const poem = getSavedPoems().find(p=>p.id==id);
-  if (!poem) return;
-  if (!confirm('¿Eliminar "' + poem.name + '"?')) return;
-  const deleted = await deletePoemFromStorage(id);
-  if (!deleted) return;
-  // Close tab if this poem is open
-  const openTab = tabs.find(t=>t.poem && t.poem.id==id);
-  if (openTab) closeTab(openTab.id);
-  showToast('Eliminado: ' + poem.name);
-}
-
-/* ── File System Access (carpeta local) ──────────────────── */
-let dirHandle = null;
-const supportsFS = 'showDirectoryPicker' in window;
-
-async function chooseFolder() {
-  if (!supportsFS) { showToast('Tu navegador no soporta esta función (usa Chrome/Edge en PC o Safari en Mac)'); return; }
-  try {
-    dirHandle = await window.showDirectoryPicker({ id: 'verbium-poems', mode: 'readwrite' });
-    window._folderPoems = [];
-    updateFolderUI();
-    await syncFolderPoems();
-  } catch (e) { /* user cancelled */ }
-}
-
-function updateFolderUI() {
-  const btn = document.getElementById('btn-choose-folder');
-  if (btn) {
-    if (!supportsFS) { btn.style.display = 'none'; }
-    else {
-      const label = btn.querySelector('.folder-label');
-      const labelText = dirHandle ? dirHandle.name : 'Elegir carpeta';
-      if (label) label.textContent = labelText;
-      btn.setAttribute('aria-label', dirHandle ? 'Carpeta seleccionada: ' + dirHandle.name : 'Elegir carpeta');
-      btn.title = dirHandle ? 'Guardando en: ' + dirHandle.name : 'Elige una carpeta de tu PC';
-    }
-  }
-  // Update footer folder display
-  const footerFolder = document.getElementById('footer-folder');
-  const footerName = document.getElementById('footer-folder-name');
-  if (footerFolder && footerName) {
-    if (dirHandle) {
-      footerName.textContent = dirHandle.name;
-      footerFolder.style.display = 'inline';
-    } else {
-      footerFolder.style.display = 'none';
-    }
-  }
-}
-
-async function syncFolderPoems() {
-  if (!dirHandle) return;
-  try {
-    const poems = [];
-    for await (const [filename, handle] of dirHandle.entries()) {
-      if (handle.kind === 'file' && filename.endsWith('.txt')) {
-        const file = await handle.getFile();
-        const text = await file.text();
-        poems.push({ id: filename, name: filename.replace(/\.txt$/,''), text, date: new Date(file.lastModified).toISOString(), fromFolder: true });
-      }
-    }
-    poems.sort((a,b) => new Date(b.date) - new Date(a.date));
-    window._folderPoems = poems;
-    renderSidebar();
-    showToast('Carpeta cargada: ' + poems.length + ' poemas');
-  } catch (e) { showToast('Error leyendo carpeta'); }
 }
 
 const CONTRACTIONS = new Map([
@@ -1726,259 +1433,6 @@ function analyzePoem() {
 
 
 /* ── Theme ──────────────────────────────────────────────── */
-/* ── Storage ────────────────────────────────────────────── */
-function normalizePoem(poem, index=0) {
-  if (!poem || typeof poem !== 'object') return null;
-  const rawText = poem.text ?? poem.content ?? poem.body ?? poem.value ??
-    (typeof poem.poem === 'string' ? poem.poem : '');
-  const rawName = poem.name ?? poem.title ?? poem.filename ?? `Poema ${index + 1}`;
-  const rawId = poem.id ?? poem.key ?? `legacy-${index}-${String(rawName)}`;
-  const rawDate = poem.date ?? poem.updatedAt ?? poem.createdAt ?? new Date(0).toISOString();
-  const date = Number.isNaN(new Date(rawDate).getTime()) ? new Date(0).toISOString() : rawDate;
-  return {
-    ...poem,
-    id: rawId,
-    name: String(rawName),
-    text: typeof rawText === 'string' ? rawText : String(rawText ?? ''),
-    date
-  };
-}
-
-function readLocalPoems() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(stored) ? stored.map(normalizePoem).filter(Boolean) : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeLocalPoems(poems) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(poems.slice(0, 50)));
-    return true;
-  } catch {
-    showToast('No se pudo guardar en el navegador');
-    return false;
-  }
-}
-
-function upsertLocalBackup(poem, previousId=null) {
-  const poems = readLocalPoems();
-  const index = poems.findIndex(item =>
-    item.id == poem.id ||
-    (previousId != null && item.id == previousId) ||
-    item.name.toLocaleLowerCase('es') === poem.name.toLocaleLowerCase('es')
-  );
-  if (index >= 0) poems.splice(index, 1);
-  poems.unshift(poem);
-  return writeLocalPoems(poems);
-}
-
-const getSavedPoems = () => {
-  if (dirHandle && Array.isArray(window._folderPoems)) {
-    return window._folderPoems.map(normalizePoem).filter(Boolean);
-  }
-  return readLocalPoems();
-};
-
-async function deletePoemFromStorage(id) {
-  let folderDeleted = true;
-  if (dirHandle && typeof id === 'string') {
-    try {
-      await dirHandle.removeEntry(id);
-      await syncFolderPoems();
-    } catch {
-      folderDeleted = false;
-      showToast('No se pudo eliminar el archivo de la carpeta');
-    }
-  }
-  const localPoems = readLocalPoems().filter(poem => poem.id != id);
-  const localDeleted = writeLocalPoems(localPoems);
-  renderSidebar();
-  return folderDeleted && localDeleted;
-}
-
-function loadPoem(id) {
-  closeSidebar();
-  const poem = getSavedPoems().find(p=>p.id==id);
-  if (!poem) return;
-  // Check if already open in a tab
-  const existing = tabs.find(t=>t.poem && t.poem.id==id);
-  if (existing) {
-    if (!existing.dirty) {
-      existing.poem = poem;
-      existing.name = poem.name;
-      existing.text = poem.text;
-      const textarea = document.getElementById('ta-'+existing.id);
-      if (textarea) textarea.value = poem.text;
-      const verseCount = document.getElementById('vc-'+existing.id);
-      if (verseCount) verseCount.textContent = poem.text.split('\n').filter(line=>line.trim()).length;
-    }
-    activateTab(existing.id);
-    return;
-  }
-  // Open in new tab
-  const tab = openNewTab(poem);
-  createTabPanel(tab);
-  activateTab(tab.id);
-  showToast(`Cargado: ${poem.name}`);
-}
-
-/* ── Modal system (Editorium style) ─────────────────────── */
-const GENERIC_NAMES = ['sin título','sin titulo','untitled','nuevo','new','nota','note','poema','poem',''];
-
-function isGenericName(name) {
-  return GENERIC_NAMES.includes(name.trim().toLowerCase().replace(/\.txt$/,''));
-}
-
-function openVbModal(html, onConfirm) {
-  const box = $('vb-modal-box');
-  const overlay = $('vb-overlay');
-  box.innerHTML = html;
-  overlay.classList.remove('hidden');
-
-  function tryConfirm() {
-    const result = onConfirm();
-    if (result && typeof result.then === 'function') {
-      const okBtn = box.querySelector('[data-ok]');
-      if (okBtn) okBtn.disabled = true;
-      result.then(r => {
-        if (okBtn) okBtn.disabled = false;
-        if (r !== false) closeVbModal();
-      }).catch(() => { if (okBtn) okBtn.disabled = false; });
-    } else if (result !== false) {
-      closeVbModal();
-    }
-  }
-
-  const cancelBtn = box.querySelector('[data-cancel]');
-  const okBtn = box.querySelector('[data-ok]');
-  if (cancelBtn) cancelBtn.addEventListener('click', closeVbModal);
-  if (okBtn) okBtn.addEventListener('click', tryConfirm);
-  box.onkeydown = e => {
-    if (e.key === 'Enter' && e.target.tagName !== 'SELECT' && okBtn) { e.preventDefault(); tryConfirm(); }
-    if (e.key === 'Escape') closeVbModal();
-  };
-  const firstInput = box.querySelector('input');
-  if (firstInput) { firstInput.focus(); firstInput.select(); }
-}
-
-function closeVbModal() {
-  $('vb-overlay').classList.add('hidden');
-}
-
-function alertVbModal(msg) {
-  return new Promise(resolve => {
-    openVbModal(
-      `<h2 style="margin-bottom:12px">Aviso</h2><p style="color:var(--ink50);margin-bottom:20px">${msg}</p><div class="modal-actions"><button data-ok class="btn-primary">Entendido</button></div>`,
-      () => { resolve(); return true; }
-    );
-  });
-}
-
-/* ── Save system ─────────────────────────────────────────── */
-async function saveActiveTab() {
-  const tab = getActiveTab();
-  if (!tab) return;
-  const ta = document.getElementById('ta-'+tab.id);
-  if (!ta || !ta.value.trim()) { showToast('No hay poema para guardar'); return; }
-  tab.text = ta.value;
-
-  // Already saved and linked to storage → overwrite directly
-  if (tab.poem) {
-    await writePoemToStorage(tab, tab.poem.name, tab.text);
-    return;
-  }
-
-  // New tab → force name
-  forceNameThenSave(tab);
-}
-
-function forceNameThenSave(tab) {
-  const prefill = isGenericName(tab.name) ? '' : escHtml(tab.name);
-  openVbModal(
-    `<h2 style="margin-bottom:8px">Nombra tu poema</h2>
-     <label style="font-size:.8rem;color:var(--ink50);margin-bottom:6px;display:block">Nombre del archivo</label>
-     <input type="text" id="vb-name-input" placeholder="ej: soneto-a-la-luna" value="${prefill}" autocomplete="off" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font:inherit;background:var(--bg);color:var(--ink);margin-bottom:6px">
-     <div id="vb-name-error" style="color:var(--rust);font-size:.78rem;min-height:18px;margin-bottom:12px"></div>
-     <div class="modal-actions">
-       <button data-cancel>Cancelar</button>
-       <button data-ok class="btn-primary">Guardar</button>
-     </div>`,
-    async () => {
-      const name = document.getElementById('vb-name-input').value.trim();
-      if (isGenericName(name)) {
-        document.getElementById('vb-name-error').textContent = 'Escribe un nombre específico para tu poema.';
-        return false;
-      }
-      const result = await writePoemToStorage(tab, name, tab.text);
-      if (result === 'duplicate') {
-        document.getElementById('vb-name-error').textContent = 'Ya existe un poema con este nombre.';
-        return false;
-      }
-      return true;
-    }
-  );
-}
-
-async function writePoemToStorage(tab, name, text) {
-  // Save to folder if available
-  if (dirHandle) {
-    const filename = name.replace(/[\//:*?"<>|]/g,'-') + '.txt';
-    try {
-      // Check duplicate (only if it's a different file than this tab's current)
-      const isNewTarget = !tab.poem || tab.poem.name !== name;
-      if (isNewTarget) {
-        let exists = false;
-        try { await dirHandle.getFileHandle(filename); exists = true; } catch(e) {}
-        if (exists) return 'duplicate';
-      }
-      const fh = await dirHandle.getFileHandle(filename, {create:true});
-      const wr = await fh.createWritable();
-      await wr.write(text);
-      await wr.close();
-      // Update tab
-      const poem = {id: filename, name, text, date: new Date().toISOString(), fromFolder:true};
-      upsertLocalBackup(poem, tab.poem ? tab.poem.id : null);
-      tab.name = name; tab.poem = poem; tab.dirty = false;
-      await syncFolderPoems();
-      showToast('Guardado: ' + name);
-      return 'ok';
-    } catch(e) {
-      await alertVbModal('No se pudo guardar: ' + e.message);
-      return 'error';
-    }
-  }
-
-  // localStorage fallback
-  const poems = readLocalPoems();
-  const isNewTarget = !tab.poem || tab.poem.name !== name;
-  if (isNewTarget) {
-    const exists = poems.find(p=>p.name.toLowerCase()===name.toLowerCase());
-    if (exists) return 'duplicate';
-  }
-  const now = new Date().toISOString();
-  let poem;
-  if (tab.poem && tab.poem.name === name) {
-    // Overwrite same poem
-    const updated = poems.map(p=>p.id==tab.poem.id?{...p,text,date:now}:p);
-    if (!writeLocalPoems(updated)) return 'error';
-    poem = {...tab.poem, text, date:now};
-  } else {
-    // New poem
-    poem = {id:Date.now(), name, text, date:now};
-    poems.unshift(poem);
-    if (poems.length>50) poems.pop();
-    if (!writeLocalPoems(poems)) return 'error';
-  }
-  tab.name = name; tab.poem = poem; tab.dirty = false;
-  renderSidebar();
-  showToast('Guardado: ' + name);
-  return 'ok';
-}
-
-
 /* ── Toast ──────────────────────────────────────────────── */
 let toastTimer;
 function showToast(msg) {
@@ -2027,38 +1481,7 @@ function debounceAnalyze() {
   _debounceTimer = setTimeout(analyzePoem, 800);
 }
 
-$('vb-overlay').addEventListener('click', e => { if(e.target===$('vb-overlay')) closeVbModal(); });
-
-
-
-/* ── Mobile sidebar toggle ─────────────────────────────── */
-function toggleSidebar() {
-  const sb = document.getElementById('sidebar');
-  const ov = document.getElementById('sidebar-overlay');
-  if (!sb || !ov) return;
-  const isOpen = sb.classList.contains('open');
-  if (isOpen) { closeSidebar(); }
-  else { sb.classList.add('open'); ov.classList.add('show'); document.body.style.overflow = 'hidden'; }
-}
-function closeSidebar() {
-  const sb = document.getElementById('sidebar');
-  const ov = document.getElementById('sidebar-overlay');
-  if (sb) sb.classList.remove('open');
-  if (ov) ov.classList.remove('show');
-  document.body.style.overflow = '';
-}
-/* Close sidebar on window resize to desktop */
-window.addEventListener('resize', () => {
-  if (window.innerWidth > 768) closeSidebar();
-});
-
-
-window.onload = () => {
-  updateFolderUI();
-  openDraft();
-};
-
-
+window.onload = () => createTabPanel(editorTab);
 
 </script>
 </body>
