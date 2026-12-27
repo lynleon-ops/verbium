@@ -134,7 +134,7 @@ table{width:100%;min-width:980px;table-layout:fixed;border-collapse:separate;bor
 .syl-line{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;white-space:normal;line-height:1.25}
 .syl-readable{width:100%;margin-bottom:4px;color:var(--ink);font-size:.92rem;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
 .syl-cell{display:inline-grid;grid-template-rows:auto auto;min-width:42px;border:1px solid var(--border);background:var(--bg2);text-align:center;overflow:hidden}
-.syl-cell.is-tonic{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
+.syl-cell.is-tonic{border-color:var(--rust);box-shadow:inset 0 0 0 1px var(--rust);background:var(--rust-lt)}
 .syl-index{padding:2px 6px;background:var(--bg);color:var(--ink50);font-size:.55rem;font-weight:700;letter-spacing:.06em}
 .syl-text{padding:6px 8px;color:var(--ink);font-size:.88rem;font-weight:600}
 .syl-cell.is-tonic .syl-text{color:var(--rust)}
@@ -155,20 +155,22 @@ table{width:100%;min-width:980px;table-layout:fixed;border-collapse:separate;bor
 .scan-primary-count{color:var(--gold);font-size:var(--type-body);font-weight:700;text-align:center}
 .scan-primary-rhyme{color:var(--rust);font-size:var(--type-body);font-weight:700;text-align:center}
 .scan-primary-policy{grid-column:1/-1;color:var(--ink50);font-size:var(--type-label);font-weight:500;line-height:1.4}
-.rhythm-seismograph{grid-column:1/-1;margin-top:2px;padding-top:10px;border-top:1px solid var(--border)}
-.rhythm-seismograph-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px;flex-wrap:wrap}
-.rhythm-seismograph-title{color:var(--ink);font-size:var(--type-label);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.rhythm-matrix{margin:0 0 12px;min-width:0}
+.rhythm-matrix-scroll{max-width:100%;overflow-x:auto}
+.rhythm-matrix-table{width:max-content;min-width:0;table-layout:auto;border-collapse:collapse;border-spacing:0}
+.rhythm-details{grid-column:1/-1;display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.rhythm-matrix-title{color:var(--ink);font-size:var(--type-label);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .rhythm-grade{padding:3px 8px;border-radius:999px;background:var(--bg3);color:var(--ink50);font-size:.65rem;font-weight:700}
 .rhythm-grade.confirmed{background:rgba(26,127,55,.1);color:var(--green)}
 .rhythm-grade.probable{background:var(--gold-lt);color:var(--gold)}
 .rhythm-grade.possible,.rhythm-grade.irregular{background:var(--rust-lt);color:var(--rust)}
-.rhythm-scroll{overflow-x:auto;padding-bottom:3px}
-.rhythm-svg{display:block;width:100%;min-width:340px;height:106px;background:rgba(140,149,159,.045);border-radius:4px}
-.rhythm-diagnosis{margin-top:6px;color:var(--ink50);font-size:.67rem;line-height:1.45}
-.rhythm-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:5px;color:var(--ink30);font-size:.6rem}
-.rhythm-key::before{content:'';display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--rust)}
-.rhythm-key.structural::before{background:var(--rust);box-shadow:0 0 0 2px rgba(209,36,47,.18)}
-.rhythm-key.missing::before{background:transparent;border:1px solid var(--rust)}
+.rhythm-matrix-table .syl-cell{display:table-cell;width:3.75rem;min-width:3.75rem;padding:0;border:1px solid var(--border);vertical-align:top}
+.rhythm-matrix-table .syl-cell.is-tonic{border-color:var(--border);box-shadow:none}
+.rhythm-matrix-table .syl-index,.rhythm-matrix-table .syl-text{display:block}
+.rhythm-matrix-table .syl-index{background:transparent}
+.rhythm-matrix-table .syl-text{overflow-wrap:anywhere}
+.rhythm-matrix-table .syl-cell.is-tonic .syl-text{color:var(--ink)}
+.rhythm-diagnosis{color:var(--ink50);font-size:.67rem;line-height:1.45}
 @media(max-width:768px){
   .scan-primary-head{display:none}
   .scan-primary-row{grid-template-columns:1fr 1fr;gap:8px}
@@ -330,7 +332,7 @@ tbody tr:hover{background:var(--rust-lt)}
 
   <!-- Footer -->
   <footer class="footer" style="flex-shrink:0">
-    <span>© 2026 Verbium v28.2. Todos los derechos reservados.</span>
+    <span>© 2026 Verbium v28.8. Todos los derechos reservados.</span>
     <div class="footer-right">
       <span style="font-family:'Georgia',serif;line-height:1.3;text-align:center;display:inline-block">
         <span style="display:block;font-size:13px;letter-spacing:2px;font-weight:500">ACADÉMICA</span>
@@ -1212,9 +1214,7 @@ function assignRhymes(results) {
 }
 
 /* ── Render ─────────────────────────────────────────────── */
-function renderDivided(sylData, cesuraIdx, tonicMap, sinMarks=[], dieMarks=[]) {
-  // Una celda visible por cada posición métrica; la sinalefa conserva sus dos fuentes.
-  if (!Array.isArray(sylData) || !sylData.length) return '<div class="syl-line"><span class="syl-readable">Sin división disponible</span></div>';
+function metricSyllableUnits(sylData) {
   const units = [];
   let i = 0;
   while (i < sylData.length) {
@@ -1227,13 +1227,26 @@ function renderDivided(sylData, cesuraIdx, tonicMap, sinMarks=[], dieMarks=[]) {
       i++;
     }
   }
-  const cells=units.filter(unit=>unit.text).map((unit,index)=>{
-    const tonic=Array.isArray(tonicMap)&&tonicMap[index];
-    const cell=`<span class="syl-cell${tonic?' is-tonic':''}" title="Sílaba métrica ${index+1}${tonic?' · tónica':''}${unit.sinalefa?' · sinalefa':''}"><span class="syl-index">${index+1}</span><span class="syl-text">${escHtml(unit.text)}</span></span>`;
+  return units;
+}
+
+function renderSyllableCell(unit, index, tonic, tag='span') {
+  return `<${tag} class="syl-cell${tonic?' is-tonic':''}" title="Sílaba métrica ${index+1}${tonic?' · tónica':''}${unit.sinalefa?' · sinalefa':''}"><span class="syl-index">${index+1}</span><span class="syl-text">${escHtml(unit.text)}</span></${tag}>`;
+}
+
+function renderSyllableCells(units, tonicMap, cesuraIdx) {
+  return units.map((unit,index)=>{
+    const cell=renderSyllableCell(unit,index,tonicMap?.[index]);
     return cell+(unit.end===cesuraIdx?'<span class="syl-cesura" title="Cesura">‖</span>':'');
   }).join('');
+}
+
+function renderDivided(sylData, cesuraIdx, tonicMap, sinMarks=[], dieMarks=[]) {
+  if (!Array.isArray(sylData) || !sylData.length) return '<div class="syl-line"><span class="syl-readable">Sin división disponible</span></div>';
+  const units=metricSyllableUnits(sylData);
+  const cells=renderSyllableCells(units, tonicMap, cesuraIdx);
   const readable=units.filter(unit=>unit.text).map(unit=>escHtml(unit.text)+(unit.end===cesuraIdx?' ‖ ':'')).join(' – ');
-  return `<div class="syl-line"><div class="syl-readable">${readable}</div>${cells}<small class="syl-legend">Cada recuadro es una sílaba métrica · dorado = tónica · ‿ = sinalefa · ‖ = cesura</small></div>`;
+  return `<div class="syl-line"><div class="syl-readable">${readable}</div>${cells}<small class="syl-legend">Cada recuadro es una sílaba métrica · recuadro rojo = tónica · ‿ = sinalefa · ‖ = cesura</small></div>`;
 }
 
 function primaryDivisionText(result) {
@@ -1291,23 +1304,18 @@ function evaluateVerseRhythm(tonicMap,count,tonicDetails=[]) {
   return {label:`${status} ${best.name}`,name:best.name,required:best.required,expected:best.positions,observed,percent:best.percent,status,statusClass,diagnosis};
 }
 
-function renderRhythmSeismograph(result) {
-  const map=Array.isArray(result.tonicMap)?result.tonicMap:[];
-  const length=Math.max(result.count||0,map.length,1);
-  const rhythm=evaluateVerseRhythm(map,result.count,result.tonicDetails||[]);
-  const width=Math.max(340,length*46+28),left=20,right=width-20,baseline=62,peak=20;
-  const step=length>1?(right-left)/(length-1):0;
-  const xAt=index=>left+index*step;
-  const points=Array.from({length},(_,index)=>`${xAt(index)},${map[index]?peak:baseline}`).join(' ');
-  const guides=Array.from({length},(_,index)=>`<line x1="${xAt(index)}" y1="14" x2="${xAt(index)}" y2="68" stroke="rgba(140,149,159,.13)"/><text x="${xAt(index)}" y="88" text-anchor="middle" font-size="10" fill="#8c959f">${index+1}</text>`).join('');
-  const peaks=map.map((tonic,index)=>{
-    if(!tonic) return '';
-    const structural=rhythm.expected.includes(index+1);
-    return `<circle cx="${xAt(index)}" cy="${peak}" r="${structural?5:4}" fill="#d1242f"${structural?' stroke="#ffffff" stroke-width="1.5"':''}><title>Acento tónico en posición ${index+1}${structural?' · apoyo estructural':''}</title></circle>`;
+function renderRhythmMatrix(verses) {
+  if (!verses.length) return '';
+  const rows=verses.map(({result},index)=>{
+    const cells=metricSyllableUnits(result.sylData)
+      .map((unit,position)=>renderSyllableCell(unit,position,result.tonicMap?.[position],'td')).join('');
+    return `<tr aria-label="Verso ${index+1}">${cells}</tr>`;
   }).join('');
-  const missing=rhythm.required.filter(position=>!map[position-1]).map(position=>`<circle cx="${xAt(position-1)}" cy="${peak}" r="5" fill="white" stroke="#d1242f" stroke-width="2"><title>Apoyo esperado ausente en ${position}</title></circle>`).join('');
-  const percentage=rhythm.percent===null?'lectura libre':`${rhythm.percent}% de apoyos`;
-  return `<section class="rhythm-seismograph" aria-label="Sismógrafo rítmico: ${escHtml(rhythm.label)}"><div class="rhythm-seismograph-head"><span class="rhythm-seismograph-title">Sismógrafo rítmico · ${escHtml(rhythm.name)}</span><span class="rhythm-grade ${rhythm.statusClass}">${escHtml(rhythm.status)} · ${percentage}</span></div><div class="rhythm-scroll"><svg class="rhythm-svg" viewBox="0 0 ${width} 100" role="img" aria-label="Picos tónicos en las posiciones ${rhythm.observed.join(', ')||'ninguna'}"><line x1="${left}" y1="${baseline}" x2="${right}" y2="${baseline}" stroke="#afb8c1" stroke-width="1"/>${guides}<polyline points="${points}" fill="none" stroke="#636c76" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${peaks}${missing}</svg></div><div class="rhythm-diagnosis">Acentos observados: ${rhythm.observed.join('–')||'ninguno'}. ${escHtml(rhythm.diagnosis)}</div><div class="rhythm-legend"><span class="rhythm-key">Acento tónico</span><span class="rhythm-key structural">Apoyo estructural</span><span class="rhythm-key missing">Apoyo esperado ausente</span></div></section>`;
+  return `<section class="rhythm-matrix" aria-label="Matriz rítmica">
+    <div class="rhythm-matrix-title">Matriz rítmica</div>
+    <div class="rhythm-matrix-scroll"><table class="rhythm-matrix-table" aria-label="Sílabas por verso"><tbody>${rows}</tbody></table></div>
+    <div class="rhythm-diagnosis">Fondo rojo claro: sílaba tónica.</div>
+  </section>`;
 }
 
 function renderPrimaryScan(results, targetId) {
@@ -1315,13 +1323,18 @@ function renderPrimaryScan(results, targetId) {
   if (!target) return;
   const valid=results.filter(Boolean);
   const pattern=valid.map(result=>result.rhymeLabel||'—').join(' · ')||'—';
-  const rows=valid.map(result=>{
+  const verses=valid.map(result=>({
+    result,
+    rhythm:evaluateVerseRhythm(result.tonicMap,result.count,result.tonicDetails)
+  }));
+  const rows=verses.map(({result,rhythm})=>{
+    const percentage=rhythm.percent===null?'lectura libre':`${rhythm.percent}% de apoyos`;
     const division=primaryDivisionText(result)||'División no disponible';
     const rhymeType=result.rhymeType==='c'?'consonante':result.rhymeType==='a'?'asonante':'sin correspondencia';
-    return `<article class="scan-primary-row"><div class="scan-primary-division">${escHtml(division)}</div><div class="scan-primary-count">${result.count}</div><div class="scan-primary-rhyme">${escHtml(String(result.rhymeLabel||'—'))}<small style="display:block;font-size:.55rem;color:var(--ink50)">${rhymeType}</small></div><div class="scan-primary-policy">Sinalefa automática: ${escHtml(String(result.sinalefaPolicySelected||'normativa'))}</div>${renderRhythmSeismograph(result)}</article>`;
+    return `<article class="scan-primary-row"><div class="scan-primary-division">${escHtml(division)}</div><div class="scan-primary-count">${result.count}</div><div class="scan-primary-rhyme">${escHtml(String(result.rhymeLabel||'—'))}<small style="display:block;font-size:.55rem;color:var(--ink50)">${rhymeType}</small></div><div class="scan-primary-policy">Sinalefa automática: ${escHtml(String(result.sinalefaPolicySelected||'normativa'))}</div><div class="rhythm-details"><span class="rhythm-grade ${rhythm.statusClass}">${escHtml(rhythm.label)} · ${percentage}</span><span class="rhythm-diagnosis">${escHtml(rhythm.diagnosis)}</span></div></article>`;
   }).join('');
   const head='<div class="scan-primary-head"><span>División silábica</span><span>Sílabas</span><span>Patrón de rima</span></div>';
-  target.innerHTML=`<h2>División en sílabas y patrón de rimas</h2><div class="scan-primary-pattern">Patrón general: ${escHtml(pattern)}</div>${head}<div class="scan-primary-list">${rows||'<div class="scan-primary-row"><span>No se encontraron versos analizables.</span></div>'}</div>`;
+  target.innerHTML=`<h2>División en sílabas y patrón de rimas</h2><div class="scan-primary-pattern">Patrón general: ${escHtml(pattern)}</div>${renderRhythmMatrix(verses)}${head}<div class="scan-primary-list">${rows||'<div class="scan-primary-row"><span>No se encontraron versos analizables.</span></div>'}</div>`;
 }
 
 
