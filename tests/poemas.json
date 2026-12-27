@@ -1,0 +1,26 @@
+[
+  {
+    "nombre": "Octosílabo con sinalefa",
+    "texto": "La luna duerme en la casa",
+    "versos": [{"medida": 8, "acentos": [2, 4, 7], "division_contiene": "me‿en"}]
+  },
+  {
+    "nombre": "Endecasílabo heroico",
+    "texto": "La dulce primavera nos saluda",
+    "versos": [{"medida": 11, "acentos": [2, 6, 10], "ritmo_contiene": "Heroico"}]
+  },
+  {
+    "nombre": "Cesura explícita 7+5",
+    "texto": "la luna muy tranquila || la noche duerme",
+    "versos": [{"medida": 12, "division_contiene": "‖"}],
+    "tabla_contiene": "7+5"
+  },
+  {
+    "nombre": "Poema de dos versos",
+    "texto": "La luna duerme tranquila\nLa luna duerme en la casa",
+    "versos": [
+      {"medida": 8, "acentos": [2, 4, 7]},
+      {"medida": 8, "acentos": [2, 4, 7], "division_contiene": "me‿en"}
+    ]
+  }
+]
