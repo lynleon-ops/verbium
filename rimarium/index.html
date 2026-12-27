@@ -320,6 +320,9 @@
     letter-spacing:.2em;text-transform:uppercase;color:#a98b5c;padding-left:.2em;margin-top:1px;
   }
   @media(max-width:720px){
+    .results-controls .tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+    .results-controls .tab{grid-column:span 2;font-size:12px;letter-spacing:0;padding:10px 4px}
+    .results-controls .tab:nth-child(n+4){grid-column:span 3}
     body{padding:0 12px 40px}
     .wrap{padding:20px;border-radius:6px}
     header{margin:-20px -20px 8px;padding:12px 18px 10px}
@@ -340,9 +343,7 @@
     .card{padding:13px 13px 17px}
     .card .word{font-size:16px}
     h1{font-size:25px;letter-spacing:.11em}
-    .tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
-    .tab{grid-column:span 2;font-size:12px;padding:10px 4px}
-    .tab:nth-child(n+4){grid-column:span 3}
+
   }
 </style>
 </head>

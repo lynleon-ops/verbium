@@ -35,3 +35,58 @@ test('evita reemplazar texto modificado mientras el panel está abierto', async 
   await expect(editor).toHaveValue('Otro poema');
   await expect(page.locator('#rimarium-panel')).toBeHidden();
 });
+
+test('doble clic subraya la palabra y abre Rimarium sin alterar el poema', async ({page}) => {
+  await page.goto('/');
+  const editor=page.locator('.editor-box textarea');
+  const poem='casa junto a la luna\nEl río duerme';
+  await editor.fill(poem);
+  const box=await editor.boundingBox();
+  await page.mouse.dblclick(box.x+26,box.y+26);
+  await expect(page.locator('.editor-mark-content mark')).toHaveText('casa');
+  await expect(editor).toHaveValue(poem);
+  await expect(page.locator('#rimarium-panel')).toBeVisible();
+  const frame=page.frameLocator('#rimarium-frame');
+  await expect(frame.locator('#palabra-input')).toHaveValue('casa');
+  const card=frame.locator('#consonantes-grid .card').first();
+  await expect(card).toBeVisible({timeout:20000});
+  const word=await card.locator('.word').innerText();
+  await card.click();
+  await expect(editor).toHaveValue(word+' junto a la luna\nEl río duerme');
+  await expect(page.locator('.editor-mark-content mark')).toHaveCount(0);
+});
+
+test('doble clic permite editar y evita una sustitución obsoleta', async ({page}) => {
+  await page.goto('/');
+  const editor=page.locator('.editor-box textarea');
+  await editor.fill('casa junto al río');
+  const box=await editor.boundingBox();
+  await page.mouse.dblclick(box.x+26,box.y+26);
+  const card=page.frameLocator('#rimarium-frame').locator('#consonantes-grid .card').first();
+  await expect(card).toBeVisible({timeout:20000});
+  await editor.fill('casa junto al mar');
+  await expect(page.locator('.editor-mark-content mark')).toHaveCount(0);
+  await card.click();
+  await expect(editor).toHaveValue('casa junto al mar');
+  await expect(page.locator('#rimarium-panel')).toBeHidden();
+});
+
+test('menú de rimas legible en panel estrecho', async ({page}) => {
+  await page.goto('/');
+  const editor=page.locator('.editor-box textarea');
+  await editor.fill('casa');
+  await editor.evaluate(e=>{e.focus();e.setSelectionRange(0,4);});
+  await page.getByRole('button',{name:'Buscar rimas'}).click();
+  const frame=page.frameLocator('#rimarium-frame');
+  await expect(frame.locator('#consonantes-grid .card').first()).toBeVisible({timeout:20000});
+  const tabs=frame.locator('.tabs .tab');
+  await expect(tabs).toHaveCount(5);
+  const positions=await tabs.evaluateAll(nodes=>nodes.map(node=>{
+    const r=node.getBoundingClientRect();
+    return {top:Math.round(r.top),left:r.left,right:r.right,client:node.clientWidth,scroll:node.scrollWidth};
+  }));
+  expect(positions[0].top).toBe(positions[2].top);
+  expect(positions[3].top).toBe(positions[4].top);
+  expect(positions[3].top).toBeGreaterThan(positions[0].top);
+  for(const position of positions) expect(position.scroll).toBeLessThanOrEqual(position.client+1);
+});
