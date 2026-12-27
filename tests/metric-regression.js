@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-const context = vm.createContext({window: {}});
+const context = vm.createContext({window: {addEventListener() {}}});
 vm.runInContext(scripts.at(-1)[1], context);
 const run = expression => vm.runInContext(expression, context);
 const plain = value => JSON.parse(JSON.stringify(value));

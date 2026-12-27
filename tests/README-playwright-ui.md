@@ -2,7 +2,7 @@
 
 Esta adaptación lee `tests/poemas.json` y registra cada objeto como una prueba independiente. Comprueba los mismos campos que la batería Python y verifica el botón Limpiar. Cada prueba usa un contexto aislado de Playwright y Google Chrome instalado, sin acceder al perfil habitual.
 
-Requisitos: Node.js y npm compatibles con Playwright Test, Python 3 y Google Chrome instalado. La configuración inicia un servidor local exclusivo en 127.0.0.1:18765. Si el puerto está ocupado, hay que liberarlo o cambiar tanto la URL como el comando de `playwright.config.js`.
+Requisitos: Node.js y npm compatibles con Playwright Test, Python 3 y Google Chrome instalado. La configuración inicia un servidor local exclusivo en 127.0.0.1:18767. Si el puerto está ocupado, hay que liberarlo o cambiar tanto la URL como el comando de `playwright.config.js`.
 
 Cuando se autorice instalar la dependencia desde la raíz del proyecto:
 
