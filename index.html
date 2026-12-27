@@ -97,9 +97,6 @@ body{background:var(--bg3);color:var(--ink);font-family:Inter,-apple-system,Blin
 .tab-panel.active{display:flex}
 
 /* Empty state */
-.editor-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--ink50);text-align:center;padding:40px}
-.editor-empty svg{opacity:.3}
-.editor-empty p{margin:0;font-size:.88rem}
 
 /* Header */
 .header{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--gold);padding:0;overflow:visible}
@@ -370,7 +367,6 @@ tbody tr:hover{background:var(--rust-lt)}
   </header>
 
   <nav class="ribbon" aria-label="Acciones de poemas">
-    <button class="ribbon-button" onclick="newPoem()"><span class="ribbon-icon">＋</span>Crear nuevo</button>
     <button class="ribbon-button" onclick="renameActivePoem()"><span class="ribbon-icon">✎</span>Renombrar</button>
     <button class="ribbon-button active" id="sort-az" onclick="setSortMode('az')"><span class="ribbon-icon">↕</span>Ordenar A–Z</button>
     <button class="ribbon-button" id="btn-choose-folder" onclick="chooseFolder()" aria-label="Elegir carpeta"><span class="ribbon-icon">📁</span><span class="folder-label">Elegir carpeta</span></button>
@@ -397,11 +393,6 @@ tbody tr:hover{background:var(--rust-lt)}
 
       <!-- Tab panels container -->
       <section class="tab-panels" id="tab-panels" aria-label="Editor y análisis">
-        <!-- Empty state -->
-        <div class="editor-empty" id="editor-empty">
-          <svg width="48" height="48" viewBox="0 0 16 16" fill="currentColor"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 8.75 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"/></svg>
-          <p>Abre un poema del panel izquierdo<br>o crea uno nuevo con <strong>＋</strong></p>
-        </div>
       </section>
 
     </main>
@@ -468,9 +459,6 @@ function activateTab(id) {
   // Show selected
   const panel = document.getElementById('panel-'+id);
   if (panel) panel.classList.add('active');
-  // Hide empty state
-  const empty = document.getElementById('editor-empty');
-  if (empty) empty.style.display = tabs.length ? 'none' : 'flex';
   // Update sidebar highlight
   renderSidebar();
 }
@@ -486,12 +474,9 @@ function closeTab(id) {
   if (panel) panel.remove();
   // Activate another tab
   if (activeTabId === id) {
-    activeTabId = tabs.length ? tabs[tabs.length-1].id : null;
-    if (activeTabId) activateTab(activeTabId);
-    else {
-      const empty = document.getElementById('editor-empty');
-      if (empty) empty.style.display = 'flex';
-    }
+    const nextTab = tabs[tabs.length - 1];
+    if (nextTab) activateTab(nextTab.id);
+    else openDraft();
   }
   renderSidebar();
 }
@@ -607,13 +592,10 @@ function setSortMode(mode) {
   renderSidebar();
 }
 
-function newPoem() {
-  closeSidebar();
-  const tab = openNewTab(null);
+function openDraft() {
+  const tab = openNewTab();
   createTabPanel(tab);
   activateTab(tab.id);
-  // Ask for name after panel is created
-  setTimeout(() => forceNameThenSave(tab), 50);
 }
 
 function renameActivePoem() {
@@ -2073,7 +2055,7 @@ window.addEventListener('resize', () => {
 
 window.onload = () => {
   updateFolderUI();
-  renderSidebar();
+  openDraft();
 };
 
 
